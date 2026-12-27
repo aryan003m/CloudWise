@@ -94,7 +94,7 @@ No API keys or secrets are stored in source control.
 | POST | `/api/scenarios` | Save a workload and calculated results |
 | GET | `/api/scenarios/[id]` | Retrieve a saved scenario |
 | DELETE | `/api/scenarios/[id]` | Delete a saved scenario |
-| GET | `/api/health` | Report application and database status |
+| GET | `/api/health` | Return `roll_no`, `problem`, deployed Git commit, and verified database connection status |
 
 Estimate and scenario POST bodies must contain valid JSON and pass workload validation.
 

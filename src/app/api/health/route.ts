@@ -2,27 +2,42 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
 export async function GET() {
-  let database = "not configured";
-  let status = "degraded";
+  const commit =
+    process.env.VERCEL_GIT_COMMIT_SHA ??
+    process.env.GIT_COMMIT_SHA ??
+    "unknown";
 
-  if (process.env.DATABASE_URL) {
-    try {
-      await prisma.$queryRaw`SELECT 1`;
-      database = "connected";
-      status = "ok";
-    } catch {
-      database = "unreachable";
-      status = "degraded";
-    }
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json(
+      {
+        roll_no: "2500320100311",
+        problem: 2,
+        commit,
+        database: "not configured",
+      },
+      { status: 503 }
+    );
   }
 
-  return NextResponse.json(
-    {
-      status,
-      service: "CloudWise",
-      database,
-      timestamp: new Date().toISOString(),
-    },
-    { status: 200 }
-  );
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+  } catch (error) {
+    console.error("Health check database query failed:", error);
+    return NextResponse.json(
+      {
+        roll_no: "2500320100311",
+        problem: 2,
+        commit,
+        database: "unavailable",
+      },
+      { status: 503 }
+    );
+  }
+
+  return NextResponse.json({
+    roll_no: "2500320100311",
+    problem: 2,
+    commit,
+    database: "connected",
+  });
 }
